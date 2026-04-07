@@ -1,0 +1,109 @@
+Create a MODERN, PREMIUM, and PROFESSIONAL Notes Sharing Web Application.
+
+IMPORTANT:
+- The entire website must be built using ONLY HTML, CSS, and JavaScript.
+- Do NOT use any frameworks (no React, no Vue, no Angular).
+- Do NOT use any backend (no Node.js, no database).
+- Use localStorage for storing data.
+- Everything must run directly in the browser.
+
+GOAL:
+The website must look like a high-end SaaS product (worth ₹1 lakh) with a clean, modern UI and smooth user experience.
+
+========================================
+1. UI / DESIGN (VERY IMPORTANT)
+========================================
+- Use DARK MODE with gradient colors (blue, purple, neon glow)
+- Use glassmorphism (blur cards, transparent panels)
+- Smooth animations, hover effects, transitions
+- Premium typography and spacing
+- Fully responsive (mobile + tablet + desktop)
+- Add loading skeletons and micro-interactions
+- UI should feel like Stripe / Notion level quality
+
+========================================
+2. PAGES / SECTIONS
+========================================
+1. Home Page:
+   - Hero section (headline + CTA button “Upload Notes”)
+   - Featured notes section
+   - Categories (Science, Math, Coding, etc.)
+   - Testimonials section
+   - Footer
+
+2. Notes Section:
+   - Grid of notes (cards)
+   - Each card:
+     - title
+     - category
+     - description
+     - upload date
+     - Download button
+
+3. Upload Section:
+   - Upload PDF notes
+   - Fields:
+     - Title
+     - Description
+     - Category dropdown
+     - File upload (PDF only)
+
+4. Search System:
+   - Search notes by title/category
+   - Live filtering
+
+========================================
+3. CORE FEATURES
+========================================
+- Upload PDF notes (store as base64 in localStorage)
+- Download PDF button
+- Category filter system
+- Search functionality
+- Show latest and trending notes
+
+========================================
+4. ADMIN PANEL (ADVANCED FEATURE)
+========================================
+- Hidden shortcut: CTRL + J
+- Ask for SECRET ADMIN KEY
+
+Admin Features:
+- View all uploaded notes
+- Delete any note
+- Edit note details
+- Approve/reject uploaded notes
+
+========================================
+5. FILE HANDLING
+========================================
+- Allow only PDF uploads
+- Validate file type and size
+- Convert PDF to base64 and store in localStorage
+
+========================================
+6. EXTRA PREMIUM FEATURES
+========================================
+- Toast notifications (success/error)
+- Upload success animation
+- Download counter
+- “Trending Notes” section
+- Smooth transitions and UI effects
+- Modern icons
+
+========================================
+7. CODE STRUCTURE
+========================================
+- index.html
+- style.css
+- script.js
+- Clean, modular, well-commented code
+
+========================================
+8. OUTPUT
+========================================
+- Provide FULL WORKING CODE
+- Ensure everything runs directly in browser
+- No external dependencies required
+
+FINAL GOAL:
+The website should look like a premium startup product and run completely in the browser using only HTML, CSS, and JavaScript.

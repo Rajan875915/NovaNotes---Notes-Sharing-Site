@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NovaNotes | Premium Notes Sharing</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style>
+    :root {
+      --bg-main: #050816;
+      --bg-soft: #0c1230;
+      --glass: rgba(121, 142, 255, 0.08);
+      --stroke: rgba(130, 151, 255, 0.25);
+      --text: #e7ecff;
+      --muted: #94a0c6;
+      --neon: #6e7cff;
+      --neon-2: #8f5bff;
+      --success: #32d59f;
+      --danger: #ff5f8a;
+      --warning: #f6b955;
+    }
+
+    * {
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 20%, rgba(111, 86, 255, 0.32) 0, transparent 34%),
+        radial-gradient(circle at 90% 10%, rgba(82, 165, 255, 0.22) 0, transparent 32%),
+        radial-gradient(circle at 50% 100%, rgba(120, 56, 255, 0.18) 0, transparent 35%),
+        linear-gradient(160deg, #050816 0%, #0a1030 55%, #040612 100%);
+      min-height: 100vh;
+    }
+
+    .glass {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--stroke);
+    }
+
+    .section-title {
+      font-size: clamp(1.5rem, 2vw, 2.2rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+
+    .gradient-text {
+      background: linear-gradient(90deg, #7ec8ff 0%, #8f77ff 45%, #ad6fff 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .neon-btn {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      box-shadow: 0 0 0 rgba(111, 132, 255, 0.35);
+    }
+
+    .neon-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 34px rgba(111, 132, 255, 0.32);
+    }
+
+    .neon-btn::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 120%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .neon-btn:hover::after {
+      left: 110%;
+    }
+
+    .panel {
+      border-radius: 18px;
+      padding: 1rem;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .panel:hover {
+      transform: translateY(-2px);
+      border-color: rgba(172, 184, 255, 0.5);
+    }
+
+    .hero-image {
+      min-height: 55vh;
+      background:
+        radial-gradient(circle at 22% 30%, rgba(85, 178, 255, 0.3) 0, transparent 38%),
+        radial-gradient(circle at 74% 64%, rgba(138, 86, 255, 0.4) 0, transparent 40%),
+        linear-gradient(140deg, rgba(6, 10, 28, 0.65), rgba(8, 14, 34, 0.4));
+      border: 1px solid rgba(155, 171, 255, 0.24);
+      border-radius: 26px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-image::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(130, 147, 255, 0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(130, 147, 255, 0.14) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: radial-gradient(circle at center, black 20%, transparent 75%);
+      animation: pan 16s linear infinite;
+    }
+
+    @keyframes pan {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(46px, 46px); }
+    }
+
+    .floating-dot {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(1px);
+      animation: bob 5s ease-in-out infinite;
+    }
+
+    .floating-dot:nth-child(2) { animation-delay: 0.7s; }
+    .floating-dot:nth-child(3) { animation-delay: 1.2s; }
+
+    @keyframes bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-14px); }
+    }
+
+    .skeleton {
+      position: relative;
+      overflow: hidden;
+      background: rgba(150, 165, 255, 0.1);
+      border: 1px solid rgba(142, 158, 255, 0.15);
+    }
+
+    .skeleton::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -150%;
+      width: 150%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+      animation: shimmer 1.4s infinite;
+    }
+
+    @keyframes shimmer {
+      100% { left: 100%; }
+    }
+
+    .toast-wrap {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 70;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      pointer-events: none;
+    }
+
+    .toast {
+      min-width: 260px;
+      max-width: 320px;
+      border-radius: 14px;
+      padding: 0.8rem 0.9rem;
+      border: 1px solid rgba(170, 190, 255, 0.38);
+      background: rgba(15, 21, 53, 0.88);
+      backdrop-filter: blur(14px);
+      transform: translateX(120%);
+      opacity: 0;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+      pointer-events: auto;
+      box-shadow: 0 14px 24px rgba(5, 6, 18, 0.3);
+    }
+
+    .toast.show {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .toast.success { border-left: 3px solid var(--success); }
+    .toast.error { border-left: 3px solid var(--danger); }
+    .toast.info { border-left: 3px solid #77bdff; }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 80;
+      padding: 1rem;
+    }
+
+    .modal-overlay.show {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .pill {
+      border: 1px solid rgba(156, 173, 255, 0.3);
+      background: rgba(111, 125, 255, 0.12);
+      border-radius: 999px;
+      padding: 0.35rem 0.8rem;
+      font-size: 0.75rem;
+      color: #dce4ff;
+    }
+
+    .status-approved { color: #57e4b4; }
+    .status-pending { color: #ffc66f; }
+    .status-rejected { color: #ff7e9d; }
+
+    .upload-celebration {
+      position: fixed;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(5, 6, 20, 0.65);
+      z-index: 90;
+    }
+
+    .upload-celebration.show {
+      display: flex;
+    }
+
+    .check {
+      width: 98px;
+      height: 98px;
+      border-radius: 999px;
+      border: 3px solid rgba(107, 255, 190, 0.6);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 28px rgba(59, 232, 167, 0.4);
+      animation: pop 0.45s ease;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.6); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @media (max-width: 640px) {
+      .hero-image {
+        min-height: 38vh;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="sticky top-0 z-50 border-b border-white/10 bg-[#070b20]/70 backdrop-blur-xl">
+    <nav class="mx-auto flex w-[min(1200px,92%)] items-center justify-between py-4">
+      <a href="#home" class="text-xl font-semibold tracking-tight">Nova<span class="gradient-text">Notes</span></a>
+      <div class="hidden items-center gap-6 text-sm text-slate-200/85 md:flex">
+        <a href="#notes" class="hover:text-white">Notes</a>
+        <a href="#upload" class="hover:text-white">Upload</a>
+        <a href="#testimonials" class="hover:text-white">Reviews</a>
+      </div>
+      <button id="heroUploadBtnTop" class="neon-btn rounded-lg bg-gradient-to-r from-blue-500 to-violet-500 px-4 py-2 text-sm font-semibold text-white">Upload Notes</button>
+    </nav>
+  </header>
+
+  <main id="home">
+    <section class="mx-auto grid w-[min(1200px,92%)] items-center gap-10 py-14 md:grid-cols-2 md:py-20">
+      <div>
+        <p class="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-300/30 bg-blue-400/10 px-3 py-1 text-xs text-blue-100">Premium Notes Marketplace</p>
+        <h1 class="text-4xl font-semibold leading-tight tracking-tight md:text-6xl">Nova<span class="gradient-text">Notes</span></h1>
+        <p class="mt-4 text-2xl font-medium text-slate-100 md:text-3xl">Share premium study material with trust and speed.</p>
+        <p class="mt-4 max-w-xl text-slate-300">Curated notes for ambitious learners. Upload PDFs, discover trending resources, and keep your study stack organized in one elegant workspace.</p>
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <button id="heroUploadBtn" class="neon-btn rounded-xl bg-gradient-to-r from-blue-500 to-violet-500 px-6 py-3 font-semibold text-white">Upload Notes</button>
+          <a href="#notes" class="rounded-xl border border-slate-300/25 px-6 py-3 font-medium text-slate-200 transition hover:bg-white/10">Explore Notes</a>
+        </div>
+      </div>
+      <div class="hero-image p-6">
+        <div class="floating-dot h-16 w-16 bg-cyan-300/45" style="top: 20%; left: 14%;"></div>
+        <div class="floating-dot h-10 w-10 bg-violet-300/50" style="top: 60%; left: 26%;"></div>
+        <div class="floating-dot h-14 w-14 bg-indigo-300/50" style="top: 37%; left: 73%;"></div>
+        <div class="absolute bottom-8 left-8 right-8 rounded-2xl border border-indigo-200/30 bg-slate-900/55 p-4 backdrop-blur-md">
+          <p class="text-sm text-slate-300">Trusted by students in 120+ institutes</p>
+          <div class="mt-2 h-2 rounded-full bg-slate-700/70">
+            <div class="h-full w-[78%] rounded-full bg-gradient-to-r from-cyan-400 to-violet-500"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mx-auto w-[min(1200px,92%)] py-8">
+      <div class="mb-5 flex items-end justify-between">
+        <h2 class="section-title">Featured Notes</h2>
+        <p class="text-sm text-slate-300">Handpicked quality uploads</p>
+      </div>
+      <div id="featuredGrid" class="grid gap-4 md:grid-cols-3"></div>
+    </section>
+
+    <section class="mx-auto w-[min(1200px,92%)] py-8">
+      <h2 class="section-title">Categories</h2>
+      <p class="mt-1 text-slate-300">Find content by subject and specialization.</p>
+      <div id="categoriesWrap" class="mt-4 flex flex-wrap gap-3"></div>
+    </section>
+
+    <section id="notes" class="mx-auto w-[min(1200px,92%)] py-10">
+      <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="section-title">Notes Library</h2>
+          <p class="text-slate-300">Search, filter, and download approved notes instantly.</p>
+        </div>
+      </div>
+
+      <div class="glass panel mb-4 grid gap-3 md:grid-cols-3">
+        <div class="md:col-span-2">
+          <label for="searchInput" class="mb-1 block text-sm text-slate-300">Search by title or category</label>
+          <input id="searchInput" type="text" placeholder="Try: Quantum Physics or DSA" class="w-full rounded-xl border border-white/15 bg-slate-900/55 px-4 py-3 text-sm outline-none ring-blue-400/50 transition focus:ring">
+        </div>
+        <div>
+          <label for="categoryFilter" class="mb-1 block text-sm text-slate-300">Category</label>
+          <select id="categoryFilter" class="w-full rounded-xl border border-white/15 bg-slate-900/55 px-4 py-3 text-sm outline-none ring-blue-400/50 transition focus:ring">
+            <option value="all">All categories</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid gap-4 lg:grid-cols-2">
+        <div>
+          <h3 class="mb-3 text-lg font-semibold">Latest Notes</h3>
+          <div id="latestGrid" class="grid gap-3"></div>
+        </div>
+        <div>
+          <h3 class="mb-3 text-lg font-semibold">Trending Notes</h3>
+          <div id="trendingGrid" class="grid gap-3"></div>
+        </div>
+      </div>
+
+      <div class="mt-6">
+        <h3 class="mb-3 text-lg font-semibold">All Approved Notes</h3>
+        <div id="notesGrid" class="grid gap-4 md:grid-cols-2 xl:grid-cols-3"></div>
+      </div>
+    </section>
+
+    <section id="upload" class="mx-auto w-[min(920px,92%)] py-12">
+      <div class="glass panel p-5 md:p-8">
+        <h2 class="section-title">Upload Notes</h2>
+        <p class="mt-1 text-slate-300">Submit your PDF notes. Admin approval keeps content quality high.</p>
+        <form id="uploadForm" class="mt-6 grid gap-4 md:grid-cols-2">
+          <div class="md:col-span-2">
+            <label for="title" class="mb-1 block text-sm text-slate-300">Title</label>
+            <input id="title" required maxlength="90" class="w-full rounded-xl border border-white/15 bg-slate-900/55 px-4 py-3 text-sm outline-none ring-blue-400/50 transition focus:ring" placeholder="Operating Systems Crash Notes">
+          </div>
+          <div class="md:col-span-2">
+            <label for="description" class="mb-1 block text-sm text-slate-300">Description</label>
+            <textarea id="description" required maxlength="320" rows="3" class="w-full rounded-xl border border-white/15 bg-slate-900/55 px-4 py-3 text-sm outline-none ring-blue-400/50 transition focus:ring" placeholder="Concise revision notes with diagrams and solved examples."></textarea>
+          </div>
+          <div>
+            <label for="category" class="mb-1 block text-sm text-slate-300">Category</label>
+            <select id="category" required class="w-full rounded-xl border border-white/15 bg-slate-900/55 px-4 py-3 text-sm outline-none ring-blue-400/50 transition focus:ring"></select>
+          </div>
+          <div>
+            <label for="pdfFile" class="mb-1 block text-sm text-slate-300">PDF File (max 8MB)</label>
+            <input id="pdfFile" type="file" accept="application/pdf,.pdf" required class="w-full rounded-xl border border-white/15 bg-slate-900/55 px-4 py-3 text-sm text-slate-300 outline-none ring-blue-400/50 transition focus:ring file:mr-3 file:rounded-lg file:border-0 file:bg-violet-500/85 file:px-3 file:py-1.5 file:text-white hover:file:bg-violet-500">
+          </div>
+          <div class="md:col-span-2 mt-2 flex items-center justify-between gap-3">
+            <p class="text-xs text-slate-400">By uploading, you confirm the content is yours or properly attributed.</p>
+            <button type="submit" class="neon-btn rounded-xl bg-gradient-to-r from-blue-500 to-violet-500 px-6 py-3 text-sm font-semibold text-white">Submit for Review</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="testimonials" class="mx-auto w-[min(1200px,92%)] py-8">
+      <h2 class="section-title">Testimonials</h2>
+      <p class="mt-1 text-slate-300">What learners say about NovaNotes.</p>
+      <div class="mt-5 grid gap-4 md:grid-cols-3">
+        <article class="glass panel">
+          <p class="text-slate-200">"The quality control is excellent. I found semester-ready notes in minutes."</p>
+          <p class="mt-3 text-sm text-slate-400">Aarav, Engineering Student</p>
+        </article>
+        <article class="glass panel">
+          <p class="text-slate-200">"Feels premium and distraction-free. Uploading and discovery are both smooth."</p>
+          <p class="mt-3 text-sm text-slate-400">Rhea, Data Science Learner</p>
+        </article>
+        <article class="glass panel">
+          <p class="text-slate-200">"The trending section helps me discover top notes before exams."</p>
+          <p class="mt-3 text-sm text-slate-400">Kabir, IIT Aspirant</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mt-10 border-t border-white/10 py-6 text-center text-sm text-slate-400">
+    <p>NovaNotes Premium Web App | Browser-only storage with localStorage</p>
+    <p class="mt-1">Admin shortcut: Ctrl + J</p>
+  </footer>
+
+  <div id="adminAuthModal" class="modal-overlay">
+    <div class="glass w-full max-w-md rounded-2xl p-6">
+      <h3 class="text-xl font-semibold">Admin Access</h3>
+      <p class="mt-1 text-sm text-slate-300">Enter the secret key to open the control panel.</p>
+      <input id="adminKeyInput" type="password" class="mt-4 w-full rounded-xl border border-white/15 bg-slate-900/55 px-4 py-3 text-sm outline-none ring-blue-400/50 transition focus:ring" placeholder="Secret admin key">
+      <div class="mt-4 flex justify-end gap-2">
+        <button id="closeAuthModal" class="rounded-lg border border-white/15 px-4 py-2 text-sm">Cancel</button>
+        <button id="verifyAdminBtn" class="neon-btn rounded-lg bg-gradient-to-r from-blue-500 to-violet-500 px-4 py-2 text-sm font-semibold">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="adminPanelModal" class="modal-overlay">
+    <div class="glass w-full max-w-5xl rounded-2xl p-5 md:p-6">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-xl font-semibold">Admin Panel</h3>
+          <p class="text-sm text-slate-300">Manage notes, moderation status, and metadata.</p>
+        </div>
+        <button id="closeAdminPanel" class="rounded-lg border border-white/20 px-4 py-2 text-sm">Close</button>
+      </div>
+      <div class="max-h-[60vh] overflow-auto rounded-xl border border-white/10">
+        <table class="w-full min-w-[760px] border-collapse text-left text-sm">
+          <thead class="bg-slate-900/60 text-slate-300">
+            <tr>
+              <th class="px-3 py-2">Title</th>
+              <th class="px-3 py-2">Category</th>
+              <th class="px-3 py-2">Status</th>
+              <th class="px-3 py-2">Downloads</th>
+              <th class="px-3 py-2">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="uploadCelebration" class="upload-celebration">
+    <div class="check">
+      <svg width="42" height="42" viewBox="0 0 24 24" fill="none">
+        <path d="M20 7L10 17L5 12" stroke="#65f6c0" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+
+  <div id="toastWrap" class="toast-wrap" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = "novaNotesDataV1";
+    const ADMIN_KEY = "NOTESHQ-ADMIN-2026";
+    const MAX_FILE_BYTES = 8 * 1024 * 1024;
+    const categories = ["Science", "Math", "Coding", "Engineering", "Business", "Design", "Humanities"];
+
+    const els = {
+      notesGrid: document.getElementById("notesGrid"),
+      latestGrid: document.getElementById("latestGrid"),
+      trendingGrid: document.getElementById("trendingGrid"),
+      featuredGrid: document.getElementById("featuredGrid"),
+      categoriesWrap: document.getElementById("categoriesWrap"),
+      searchInput: document.getElementById("searchInput"),
+      categoryFilter: document.getElementById("categoryFilter"),
+      uploadForm: document.getElementById("uploadForm"),
+      categoryField: document.getElementById("category"),
+      pdfFile: document.getElementById("pdfFile"),
+      toastWrap: document.getElementById("toastWrap"),
+      adminAuthModal: document.getElementById("adminAuthModal"),
+      adminPanelModal: document.getElementById("adminPanelModal"),
+      adminKeyInput: document.getElementById("adminKeyInput"),
+      verifyAdminBtn: document.getElementById("verifyAdminBtn"),
+      closeAuthModal: document.getElementById("closeAuthModal"),
+      closeAdminPanel: document.getElementById("closeAdminPanel"),
+      adminTableBody: document.getElementById("adminTableBody"),
+      uploadCelebration: document.getElementById("uploadCelebration"),
+      heroUploadBtn: document.getElementById("heroUploadBtn"),
+      heroUploadBtnTop: document.getElementById("heroUploadBtnTop")
+    };
+
+    let notes = [];
+    let isLoading = true;
+
+    function seedPDFBase64(text) {
+      const pdfString = `%PDF-1.3\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Count 1/Kids[3 0 R]>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 400 400]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj\n4 0 obj<</Length 88>>stream\nBT /F1 18 Tf 40 340 Td (${text}) Tj ET\nendstream\nendobj\n5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\nxref\n0 6\n0000000000 65535 f \n0000000010 00000 n \n0000000053 00000 n \n0000000108 00000 n \n0000000222 00000 n \n0000000360 00000 n \ntrailer<</Size 6/Root 1 0 R>>\nstartxref\n430\n%%EOF`;
+      return btoa(pdfString);
+    }
+
+    function initialData() {
+      return [
+        {
+          id: crypto.randomUUID(),
+          title: "Quantum Mechanics Fast Revision",
+          description: "Compact formulas, derivations, and concept maps for final exam prep.",
+          category: "Science",
+          uploadDate: new Date(Date.now() - 1000 * 60 * 60 * 24 * 2).toISOString(),
+          base64: seedPDFBase64("Quantum Mechanics Revision by NovaNotes"),
+          fileName: "quantum-revision.pdf",
+          size: 184000,
+          downloads: 18,
+          status: "approved"
+        },
+        {
+          id: crypto.randomUUID(),
+          title: "DSA Patterns for Interviews",
+          description: "Most asked coding patterns with complexity analysis and 40 examples.",
+          category: "Coding",
+          uploadDate: new Date(Date.now() - 1000 * 60 * 60 * 24 * 4).toISOString(),
+          base64: seedPDFBase64("DSA Patterns and Interview Notes"),
+          fileName: "dsa-patterns.pdf",
+          size: 242000,
+          downloads: 42,
+          status: "approved"
+        },
+        {
+          id: crypto.randomUUID(),
+          title: "Linear Algebra Visual Guide",
+          description: "Matrices, transformations, and eigen concepts with visual intuition.",
+          category: "Math",
+          uploadDate: new Date(Date.now() - 1000 * 60 * 60 * 24 * 6).toISOString(),
+          base64: seedPDFBase64("Linear Algebra Visual Guide"),
+          fileName: "linear-algebra-guide.pdf",
+          size: 225000,
+          downloads: 25,
+          status: "approved"
+        }
+      ];
+    }
+
+    function loadNotes() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        notes = initialData();
+        saveNotes();
+      } else {
+        try {
+          notes = JSON.parse(raw);
+        } catch {
+          notes = initialData();
+          saveNotes();
+        }
+      }
+    }
+
+    function saveNotes() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+    }
+
+    function safeText(value) {
+      return String(value).replace(/[&<>"]/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;"
+      }[char]));
+    }
+
+    function formatDate(isoString) {
+      return new Date(isoString).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+    }
+
+    function showToast(message, type = "info") {
+      const toast = document.createElement("div");
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `<p class="text-sm">${safeText(message)}</p>`;
+      els.toastWrap.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add("show"));
+      setTimeout(() => {
+        toast.classList.remove("show");
+        setTimeout(() => toast.remove(), 320);
+      }, 2700);
+    }
+
+    function scrollToUpload() {
+      document.getElementById("upload").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function renderCategoryOptions() {
+      const categoryOptions = categories.map((cat) => `<option value="${cat}">${cat}</option>`).join("");
+      els.categoryField.innerHTML = categoryOptions;
+      els.categoryFilter.innerHTML = `<option value="all">All categories</option>${categoryOptions}`;
+
+      els.categoriesWrap.innerHTML = categories
+        .map((cat) => `<button data-cat="${cat}" class="pill category-chip transition hover:bg-indigo-400/25">${cat}</button>`)
+        .join("");
+
+      document.querySelectorAll(".category-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          els.categoryFilter.value = chip.dataset.cat;
+          renderAllSections();
+          document.getElementById("notes").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
+    }
+
+    function renderSkeletons() {
+      const skeletonItem = () => `
+        <div class="skeleton rounded-2xl p-4">
+          <div class="mb-3 h-4 w-3/5 rounded bg-white/15"></div>
+          <div class="mb-2 h-3 w-4/5 rounded bg-white/10"></div>
+          <div class="h-3 w-2/5 rounded bg-white/10"></div>
+        </div>
+      `;
+      els.notesGrid.innerHTML = Array.from({ length: 6 }, skeletonItem).join("");
+      els.latestGrid.innerHTML = Array.from({ length: 3 }, skeletonItem).join("");
+      els.trendingGrid.innerHTML = Array.from({ length: 3 }, skeletonItem).join("");
+    }
+
+    function filterApprovedNotes() {
+      const query = els.searchInput.value.trim().toLowerCase();
+      const category = els.categoryFilter.value;
+      return notes
+        .filter((note) => note.status === "approved")
+        .filter((note) => {
+          const hitText = `${note.title} ${note.category}`.toLowerCase();
+          const matchesQuery = !query || hitText.includes(query);
+          const matchesCategory = category === "all" || note.category === category;
+          return matchesQuery && matchesCategory;
+        });
+    }
+
+    function makeNoteCard(note, compact = false) {
+      const sizeMb = (note.size / (1024 * 1024)).toFixed(2);
+      return `
+        <article class="glass panel">
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <span class="pill">${safeText(note.category)}</span>
+            <span class="text-xs text-slate-400">${formatDate(note.uploadDate)}</span>
+          </div>
+          <h4 class="text-base font-semibold leading-snug">${safeText(note.title)}</h4>
+          <p class="mt-2 text-sm text-slate-300 ${compact ? "line-clamp-2" : "line-clamp-3"}">${safeText(note.description)}</p>
+          <div class="mt-4 flex items-center justify-between gap-2 text-xs text-slate-400">
+            <span>${sizeMb} MB</span>
+            <span>${note.downloads || 0} downloads</span>
+          </div>
+          <button data-download-id="${note.id}" class="mt-4 w-full rounded-xl bg-gradient-to-r from-blue-500 to-violet-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90">Download PDF</button>
+        </article>
+      `;
+    }
+
+    function renderFeatured() {
+      const featured = notes
+        .filter((n) => n.status === "approved")
+        .sort((a, b) => b.downloads - a.downloads)
+        .slice(0, 3);
+
+      if (!featured.length) {
+        els.featuredGrid.innerHTML = `<p class="text-slate-300">No featured notes yet.</p>`;
+        return;
+      }
+
+      els.featuredGrid.innerHTML = featured.map((note) => makeNoteCard(note, true)).join("");
+    }
+
+    function renderNotesLibrary() {
+      const filtered = filterApprovedNotes();
+      if (!filtered.length) {
+        els.notesGrid.innerHTML = `<p class="text-slate-300">No notes match your search. Try a different keyword or category.</p>`;
+        els.latestGrid.innerHTML = `<p class="text-slate-300">No latest notes.</p>`;
+        els.trendingGrid.innerHTML = `<p class="text-slate-300">No trending notes.</p>`;
+        return;
+      }
+
+      const latest = [...filtered].sort((a, b) => new Date(b.uploadDate) - new Date(a.uploadDate)).slice(0, 4);
+      const trending = [...filtered].sort((a, b) => (b.downloads || 0) - (a.downloads || 0)).slice(0, 4);
+
+      els.latestGrid.innerHTML = latest.map((note) => makeNoteCard(note, true)).join("");
+      els.trendingGrid.innerHTML = trending.map((note) => makeNoteCard(note, true)).join("");
+      els.notesGrid.innerHTML = filtered.map((note) => makeNoteCard(note)).join("");
+    }
+
+    function bindDownloads() {
+      document.querySelectorAll("[data-download-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const note = notes.find((n) => n.id === btn.dataset.downloadId);
+          if (!note || note.status !== "approved") return;
+
+          const href = `data:application/pdf;base64,${note.base64}`;
+          const a = document.createElement("a");
+          a.href = href;
+          a.download = note.fileName || `${note.title}.pdf`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+
+          note.downloads = (note.downloads || 0) + 1;
+          saveNotes();
+          renderAllSections();
+          showToast("Download started.", "success");
+        });
+      });
+    }
+
+    function renderAdminPanel() {
+      if (!notes.length) {
+        els.adminTableBody.innerHTML = `<tr><td colspan="5" class="px-3 py-3 text-slate-300">No notes found.</td></tr>`;
+        return;
+      }
+
+      els.adminTableBody.innerHTML = notes.map((note) => {
+        return `
+          <tr class="border-t border-white/10 align-top">
+            <td class="px-3 py-3">
+              <p class="font-medium text-slate-100">${safeText(note.title)}</p>
+              <p class="mt-1 text-xs text-slate-400">${safeText(note.description)}</p>
+            </td>
+            <td class="px-3 py-3 text-slate-200">${safeText(note.category)}</td>
+            <td class="px-3 py-3"><span class="status-${note.status}">${safeText(note.status)}</span></td>
+            <td class="px-3 py-3 text-slate-200">${note.downloads || 0}</td>
+            <td class="px-3 py-3">
+              <div class="flex flex-wrap gap-2">
+                <button data-admin-action="edit" data-id="${note.id}" class="rounded-md border border-white/20 px-2 py-1 text-xs">Edit</button>
+                <button data-admin-action="delete" data-id="${note.id}" class="rounded-md border border-rose-300/40 px-2 py-1 text-xs text-rose-200">Delete</button>
+                <button data-admin-action="approve" data-id="${note.id}" class="rounded-md border border-emerald-300/40 px-2 py-1 text-xs text-emerald-200">Approve</button>
+                <button data-admin-action="reject" data-id="${note.id}" class="rounded-md border border-amber-300/40 px-2 py-1 text-xs text-amber-200">Reject</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      document.querySelectorAll("[data-admin-action]").forEach((btn) => {
+        btn.addEventListener("click", () => runAdminAction(btn.dataset.adminAction, btn.dataset.id));
+      });
+    }
+
+    function runAdminAction(action, id) {
+      const idx = notes.findIndex((n) => n.id === id);
+      if (idx === -1) return;
+
+      if (action === "delete") {
+        if (confirm("Delete this note permanently?")) {
+          notes.splice(idx, 1);
+          showToast("Note deleted.", "info");
+        }
+      }
+
+      if (action === "approve") {
+        notes[idx].status = "approved";
+        showToast("Note approved.", "success");
+      }
+
+      if (action === "reject") {
+        notes[idx].status = "rejected";
+        showToast("Note rejected.", "error");
+      }
+
+      if (action === "edit") {
+        const title = prompt("Edit title", notes[idx].title);
+        if (!title) return;
+        const description = prompt("Edit description", notes[idx].description);
+        if (!description) return;
+        const category = prompt(`Edit category (${categories.join(", ")})`, notes[idx].category);
+        if (!category) return;
+        notes[idx].title = title.trim().slice(0, 90);
+        notes[idx].description = description.trim().slice(0, 320);
+        notes[idx].category = categories.includes(category) ? category : notes[idx].category;
+        showToast("Note updated.", "success");
+      }
+
+      saveNotes();
+      renderAllSections();
+      renderAdminPanel();
+    }
+
+    function renderAllSections() {
+      if (isLoading) {
+        renderSkeletons();
+        return;
+      }
+      renderFeatured();
+      renderNotesLibrary();
+      bindDownloads();
+    }
+
+    function toBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = String(reader.result);
+          const [, base64] = result.split(",");
+          resolve(base64);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function validateFile(file) {
+      if (!file) {
+        showToast("Please select a PDF file.", "error");
+        return false;
+      }
+      const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+      if (!isPdf) {
+        showToast("Only PDF files are allowed.", "error");
+        return false;
+      }
+      if (file.size > MAX_FILE_BYTES) {
+        showToast("File too large. Max size is 8MB.", "error");
+        return false;
+      }
+      return true;
+    }
+
+    function showUploadCelebration() {
+      els.uploadCelebration.classList.add("show");
+      setTimeout(() => els.uploadCelebration.classList.remove("show"), 850);
+    }
+
+    function openModal(modal) {
+      modal.classList.add("show");
+    }
+
+    function closeModal(modal) {
+      modal.classList.remove("show");
+    }
+
+    function setupEvents() {
+      [els.heroUploadBtn, els.heroUploadBtnTop].forEach((btn) => btn.addEventListener("click", scrollToUpload));
+
+      els.searchInput.addEventListener("input", renderAllSections);
+      els.categoryFilter.addEventListener("change", renderAllSections);
+
+      els.uploadForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const file = els.pdfFile.files[0];
+        if (!validateFile(file)) return;
+
+        const title = document.getElementById("title").value.trim();
+        const description = document.getElementById("description").value.trim();
+        const category = els.categoryField.value;
+
+        try {
+          const base64 = await toBase64(file);
+          notes.unshift({
+            id: crypto.randomUUID(),
+            title,
+            description,
+            category,
+            uploadDate: new Date().toISOString(),
+            base64,
+            fileName: file.name,
+            size: file.size,
+            downloads: 0,
+            status: "pending"
+          });
+          saveNotes();
+          els.uploadForm.reset();
+          showUploadCelebration();
+          renderAllSections();
+          renderAdminPanel();
+          showToast("Upload successful. Awaiting admin approval.", "success");
+        } catch {
+          showToast("Upload failed. Please try again.", "error");
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.ctrlKey && event.key.toLowerCase() === "j") {
+          event.preventDefault();
+          els.adminKeyInput.value = "";
+          openModal(els.adminAuthModal);
+          setTimeout(() => els.adminKeyInput.focus(), 80);
+        }
+      });
+
+      els.closeAuthModal.addEventListener("click", () => closeModal(els.adminAuthModal));
+      els.closeAdminPanel.addEventListener("click", () => closeModal(els.adminPanelModal));
+
+      els.verifyAdminBtn.addEventListener("click", () => {
+        if (els.adminKeyInput.value.trim() !== ADMIN_KEY) {
+          showToast("Invalid admin key.", "error");
+          return;
+        }
+        closeModal(els.adminAuthModal);
+        renderAdminPanel();
+        openModal(els.adminPanelModal);
+        showToast("Admin unlocked.", "success");
+      });
+
+      [els.adminAuthModal, els.adminPanelModal].forEach((modal) => {
+        modal.addEventListener("click", (event) => {
+          if (event.target === modal) closeModal(modal);
+        });
+      });
+    }
+
+    function init() {
+      loadNotes();
+      renderCategoryOptions();
+      renderSkeletons();
+      setupEvents();
+
+      setTimeout(() => {
+        isLoading = false;
+        renderAllSections();
+      }, 700);
+    }
+
+    init();
+  </script>
+</body>
+</html>
